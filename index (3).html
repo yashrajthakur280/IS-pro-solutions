@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='43' font-size='30' font-weight='800' text-anchor='middle' fill='white' font-family='Arial'%3EIS%3C/text%3E%3C/svg%3E"><title>IntelliStock – AI Inventory & Demand Forecasting</title>
+<meta name="description" content="AI-driven inventory optimisation: demand forecasting, EOQ, reorder points, ABC analysis and stockout alerts for retailers.">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#4f46e5;--ok:#16a34a;--wa:#d97706;--er:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151b30;--tx:#e8ecf7;--mu:#94a3b8;--bd:#273050;--pr:#818cf8}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:linear-gradient(120deg,#312e81,#4f46e5 60%,#0ea5e9);color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}header small{opacity:.85;display:block}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;color:var(--mu);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+nav button.on{background:var(--pr);color:#fff}
+main{max-width:1200px;margin:0 auto;padding:18px}
+.g{display:grid;gap:14px}.k{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.t2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.c h3{margin:0 0 10px;font-size:15px}.kv{font-size:24px;font-weight:700}.kl{color:var(--mu);font-size:12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-size:12px;text-transform:uppercase}
+.b{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}.ok{background:var(--ok)}.wa{background:var(--wa)}.er{background:var(--er)}.pr{background:var(--pr)}
+button.p,.btn{background:var(--pr);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.s{background:var(--bd);color:var(--tx);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+input,select{padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row input,.row select{width:auto;min-width:140px}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);width:min(520px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.bar{height:18px;border-radius:5px;background:var(--pr);color:#fff;font-size:11px;padding-left:6px;line-height:18px;white-space:nowrap}
+svg text{fill:var(--mu);font-size:11px}.mu{color:var(--mu)}
+.hero{padding:6px 0 14px}.hero h2{margin:0 0 4px;font-size:22px}
+footer{text-align:center;color:var(--mu);padding:20px;font-size:12px}
+#login{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#312e81,#4f46e5 55%,#0ea5e9);display:none;align-items:center;justify-content:center;padding:16px}
+.lbox{background:var(--card);border-radius:18px;padding:28px;width:min(400px,100%);text-align:center}.lbox label{text-align:left}
+.hb{background:linear-gradient(120deg,#312e81,#4f46e5 60%,#0ea5e9);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.kc{border-left:4px solid var(--pr)}
+dialog#doc{width:min(760px,96vw);background:#fff;color:#111}.iv th{color:#555}.iv td,.iv th{border-bottom:1px solid #ddd}.iv table{min-width:0}
+@media print{body{background:#fff}header,nav,main,footer,#login,.noprint{display:none!important}dialog#doc{position:static;width:100%;border:0}}
+</style></head><body>
+<header><div style="display:flex;gap:12px;align-items:center"><span id="lg"></span><div><h1>IntelliStock</h1><small id="bname"></small></div></div>
+<div class="row" style="margin:0"><button class="s" onclick="exportCSV()">⬇ Export CSV</button><label class="btn" style="margin:0">⬆ Import CSV<input type="file" accept=".csv" hidden onchange="importCSV(this)"></label><button class="s" onclick="loadDemo()">Load demo</button><button class="s" onclick="logout()">⏻ Logout</button></div></header>
+<nav id="nav"></nav><main id="m"></main>
+<div id="login"><div class="lbox"><div id="ll"></div><h2 style="margin:10px 0 2px">IntelliStock</h2><p class="mu">Smart inventory, billing &amp; demand forecasting</p><form onsubmit="enter();return false"><label>Business name<input id="bn" placeholder="e.g. Sharma General Store" required></label><button class="p" style="width:100%;padding:11px">Enter workspace →</button></form><p class="mu" style="font-size:12px">No email or password needed. Each business name keeps its own data on this device.</p></div></div>
+<dialog id="doc"><div id="docb"></div><div class="row noprint" style="padding:0 14px 14px"><button class="p" onclick="window.print()">🖨 Print / Save PDF</button><button class="s" onclick="$('#doc').close()">Close</button></div></dialog>
+<dialog id="dlg"><form method="dialog" onsubmit="return saveP(event)"><h3 id="dt">Product</h3><div class="f2">
+<label>Name<input id="f_name" required></label><label>Category<input id="f_cat" value="General"></label>
+<label>Stock on hand<input id="f_stock" type="number" min="0" required></label><label>Lead time (days)<input id="f_lead" type="number" min="1" value="7" required></label>
+<label>Cost price ₹<input id="f_cost" type="number" min="0" step="0.01" required></label><label>Selling price ₹<input id="f_price" type="number" min="0" step="0.01" required></label></div>
+<label>Last 12 months sales (comma separated, oldest → latest)<input id="f_hist" placeholder="optional – leave blank for a new product"></label>
+<div class="row"><button class="p">Save</button><button type="button" class="s" onclick="dlg.close()">Cancel</button></div></form></dialog>
+<footer>IntelliStock · Forecasting: Holt double exponential smoothing (trend-aware, ARIMA-class) · EOQ · Reorder Point · ABC · Data stays in your browser</footer>
+<script>
+const $=s=>document.querySelector(s),dlg=$('#dlg'),R=n=>'₹'+Math.round(n).toLocaleString('en-IN'),N=n=>Math.round(n).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const seed=()=>({cfg:{S:300,H:20,z:1.65},items:[
+['Basmati Rice 5kg','Grocery',140,420,520,5,[120,125,130,128,140,150,155,160,158,170,176,182]],
+['Sunflower Oil 1L','Grocery',90,128,150,4,[200,210,190,205,215,220,230,225,240,235,250,255]],
+['Toor Dal 1kg','Grocery',60,118,140,6,[90,92,88,95,97,99,96,100,102,98,101,103]],
+['Tea 500g','Beverage',210,210,260,5,[70,72,75,80,78,85,90,88,92,95,99,104]],
+['Biscuits Pack','Snacks',35,18,25,3,[400,420,380,450,470,500,520,480,540,560,590,610]],
+['Detergent 2kg','Household',20,240,300,8,[40,38,45,42,40,44,41,39,43,40,42,38]],
+['Notebook A4','Stationery',300,32,45,10,[60,65,70,200,260,180,90,70,65,60,62,66]],
+['Soft Drink 2L','Beverage',500,70,90,3,[150,160,180,220,260,300,310,270,200,170,150,140]]
+].map((a,i)=>({id:i+1,name:a[0],cat:a[1],stock:a[2],cost:a[3],price:a[4],lead:a[5],h:a[6]}))});
+let B=localStorage.getItem('is_biz')||'',S,tab='dash',q='',nid=1,cart=[],bf={c:'',ph:'',pay:'Cash',d:0},am=11;
+const K=()=>'is_v2_'+B.toLowerCase(),mk=()=>new Date().toISOString().slice(0,7);
+function load(){S=JSON.parse(localStorage.getItem(K())||'null')||{cfg:{S:300,H:20,z:1.65,gst:0},inv0:0,items:[],bills:[],pos:[],mk:mk()};S.cfg.gst??=0;
+const a=S.mk.split('-'),b=mk().split('-'),d=(b[0]-a[0])*12+(b[1]-a[1]);if(d>0){S.items.forEach(p=>{for(let i=0;i<Math.min(d,12);i++){p.h.shift();p.h.push(0)}});S.mk=mk()}
+nid=Math.max(0,...S.items.map(i=>i.id))+1}
+const save=()=>{try{localStorage.setItem(K(),JSON.stringify(S))}catch(e){}};
+const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+function holt(y,h=3,a=.5,b=.3){let l=y[0],t=y[1]-y[0];for(let i=1;i<y.length;i++){const nl=a*y[i]+(1-a)*(l+t);t=b*(nl-l)+(1-b)*t;l=nl}return Array.from({length:h},(_,k)=>Math.max(0,l+(k+1)*t))}
+const mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),trim=h=>{const i=h.findIndex(x=>x>0);return i<0?[]:h.slice(i)};
+const MD={ma:(y,h)=>Array(h).fill(mean(y.slice(-3))),ses:(y,h)=>{let l=y[0];y.forEach(v=>l=.4*v+.6*l);return Array(h).fill(l)},hl:(y,h)=>holt(y,h)},MN={ma:'Moving average',ses:'Exp. smoothing',hl:'Holt trend'};
+function best(y,h=3){if(y.length<4){const m=mean(y);return{fc:Array(h).fill(m),acc:null,m:'Average'}}let r;for(const k in MD){let e=0,a=0;for(let i=Math.max(3,y.length-4);i<y.length;i++){e+=Math.abs(y[i]-MD[k](y.slice(0,i),1)[0]);a+=y[i]}const w=a?e/a:1;if(!r||w<r.w)r={w,k}}return{fc:MD[r.k](y,h),acc:Math.max(0,Math.round(100-r.w*100)),m:MN[r.k]}}
+const onOrd=id=>(S.pos||[]).filter(o=>o.st=='Pending').reduce((a,o)=>a+o.items.filter(i=>i.id==id).reduce((x,i)=>x+i.q,0),0);
+function calc(p){const{S:o,H:h,z}=S.cfg;let y=trim(p.h.slice(0,11));if(!y.length&&p.h[11]>0)y=[Math.round(p.h[11]*30/Math.max(1,new Date().getDate()))];
+const f=best(y),fc=f.fc,D=mean(y)*12,d=fc[0]/30,H=Math.max(.01,p.cost*h/100),eoq=D>0?Math.ceil(Math.sqrt(2*D*o/H)):0,ss=Math.ceil(z*(sd(y.length>1?y:[0,0])/Math.sqrt(30))*Math.sqrt(p.lead)),rop=Math.ceil(d*p.lead+ss),ip=p.stock+onOrd(p.id),cover=d>0?p.stock/d:999,
+st=p.stock==0?'Critical':D<=0?'Healthy':ip<=rop?(p.stock<=ss?'Critical':'Reorder'):p.stock<=rop?'On order':cover>90?'Overstock':'Healthy',
+m3=mean(y.slice(-3)),gr=(fc[0]-m3)/Math.max(1,m3)*100,qty=(st=='Critical'||st=='Reorder')&&D>0?Math.max(eoq,rop+eoq-ip):0;
+return{fc,D,d,eoq,ss,rop,cover,st,gr,val:D*p.cost,qty,acc:f.acc,model:f.m}}
+const A=()=>{const r=S.items.map(p=>({p,c:calc(p)})),s=[...r].sort((a,b)=>b.c.val-a.c.val),t=s.reduce((a,x)=>a+x.c.val,0);let cum=0;s.forEach(x=>{cum+=x.c.val;x.cp=cum/t*100;x.cls=x.cp-x.c.val/t*100<80?'A':x.cp-x.c.val/t*100<95?'B':'C'});return{r,s,t}};
+const badge=s=>`<span class="b ${{Critical:'er',Reorder:'wa',Overstock:'pr',Healthy:'ok','On order':'pr'}[s]}">${s}</span>`;
+function chart(hst,fc,w=520,hh=200){const all=[...hst,...fc],mx=Math.max(...all)*1.1||1,n=all.length,x=i=>30+i*(w-40)/(n-1),y=v=>hh-24-v/mx*(hh-40),
+pl=a=>a.map((v,i)=>`${x(a===hst?i:hst.length-1+i)},${y(v)}`).join(' ');
+return`<svg viewBox="0 0 ${w} ${hh}" width="100%"><polyline fill="none" stroke="var(--pr)" stroke-width="2.5" points="${pl(hst)}"/><polyline fill="none" stroke="var(--wa)" stroke-width="2.5" stroke-dasharray="6 4" points="${hst.length-1>=0?x(hst.length-1)+','+y(hst[hst.length-1])+' ':''}${pl(fc)}"/>${fc.map((v,i)=>`<circle cx="${x(hst.length+i)}" cy="${y(v)}" r="4" fill="var(--wa)"/><text x="${x(hst.length+i)-10}" y="${y(v)-8}">${Math.round(v)}</text>`).join('')}<text x="30" y="${hh-6}">Actual (solid) → AI forecast (dashed)</text></svg>`}
+const tabs={dash:'📊 Dashboard',bill:'🧾 Billing',inv:'📦 Inventory',an:'📈 Sales Analysis',fc:'🔮 Forecast',ro:'🛒 Reorder / PO',abc:'🏷 ABC Analysis',al:'🔔 Alerts',pl:'📐 Project & Finance'};
+$('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-k="${k}" onclick="tab='${k}';render()">${v}</button>`).join('');
+function render(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==tab));$('#m').innerHTML=V[tab]();save();if(window._t!=tab){window.scrollTo(0,0);window._t=tab}}
+const V={
+dash(){if(!S.items.length&&!S.inv0)return setup();const{r}=A(),f=fin(),cr=r.filter(x=>x.c.st=='Critical').length,re=r.filter(x=>x.c.st=='Reorder').length,
+rv=S.items.reduce((a,p)=>a+p.h[11]*p.price,0),pf=S.items.reduce((a,p)=>a+p.h[11]*(p.price-p.cost),0),
+tot=Array.from({length:11},(_,i)=>S.items.reduce((a,p)=>a+p.h[i]*p.price,0)),fct=[0,1,2].map(k=>r.reduce((a,x)=>a+x.c.fc[k]*x.p.price,0)),
+top=[...S.items].sort((a,b)=>b.h[11]-a.h[11]),mx=Math.max(1,top[0]?.h[11]||1),ac=r.filter(x=>x.c.acc!=null),
+kp=(l,v,c)=>`<div class="c kc" ${c?`style="border-color:var(--${c})"`:''}><div class="kl">${l}</div><div class="kv">${v}</div></div>`,
+bars=a=>a.map(p=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${esc(p.name)}</span><span class="mu">${N(p.h[11])} units</span></div><div class="bar" style="width:${Math.max(2,p.h[11]/mx*100)}%"></div></div>`).join('')||'<p class="mu">No data</p>';
+return`<div class="hb"><h2 style="margin:0">Welcome, ${esc(B)} 👋</h2><div style="opacity:.9">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${cr+re?(cr+re)+' product(s) need attention':'All stock healthy ✅'}</div></div>
+<div class="g k">${kp('Total investment',R(S.inv0))}${kp('Cash available',R(f.cash),f.cash<0?'er':'ok')}${kp('Stock value (cost)',R(f.sv))}${kp('Revenue this month',R(rv),'ok')}${kp('Profit this month',R(pf),'ok')}${kp('Investment recovered',S.inv0?Math.max(0,f.pr/S.inv0*100).toFixed(1)+'%':'—','wa')}${kp('Stockout risk',cr,'er')}${kp('Forecast accuracy',ac.length?Math.round(mean(ac.map(x=>x.c.acc)))+'%':'learning','pr')}</div><br>
+<div class="g t2"><div class="c"><h3>Revenue trend & AI forecast (₹)</h3>${chart(tot,fct)}</div><div class="c"><h3>🔥 Top sellers this month</h3>${bars(top.slice(0,5))}<h3 style="margin-top:14px">🐢 Slowest sellers</h3>${bars(top.length>5?top.slice(-3).reverse():[])}</div>
+<div class="c"><h3>Action list</h3>${r.filter(x=>x.c.qty).map(x=>`<p>${badge(x.c.st)} <b>${esc(x.p.name)}</b> — order <b>${N(x.c.qty)}</b> units</p>`).join('')||'<p class="mu">Nothing to reorder ✅</p>'}<button class="p" onclick="tab='ro';render()">Create purchase order →</button></div>
+<div class="c"><h3>Recent bills</h3>${[...S.bills].reverse().slice(0,5).map(b=>`<p>${b.no} · ${esc(b.c||'Walk-in')} · <b>${R(b.tot)}</b> <button class="s" onclick="viewBill('${b.no}')">View</button></p>`).join('')||'<p class="mu">No bills yet.</p>'}<button class="p" onclick="tab='bill';render()">+ New bill</button></div></div>`},
+inv(){const rows=S.items.filter(p=>(p.name+p.cat).toLowerCase().includes(q.toLowerCase())).map(p=>{const c=calc(p);return`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.cat)}</td><td>${N(p.stock)}</td><td>${R(p.cost)}</td><td>${R(p.price)}</td><td>${((p.price-p.cost)/p.price*100).toFixed(0)}%</td><td>${c.cover>900?'∞':Math.round(c.cover)+' d'}</td><td>${badge(c.st)}</td>
+<td><button class="s" onclick="recv(${p.id})">Receive</button> <button class="s" onclick="edit(${p.id})">Edit</button> <button class="s" onclick="del(${p.id})">✕</button></td></tr>`}).join('');
+return invCard()+`<div class="row"><input id="sq" placeholder="🔍 Search products" value="${esc(q)}" oninput="q=this.value;render();$('#sq').focus()"><button class="p" onclick="edit()">+ Add product</button></div>
+<div class="c tw"><table><tr><th>Product</th><th>Category</th><th>Stock</th><th>Cost</th><th>Price</th><th>Margin</th><th>Cover</th><th>Status</th><th>Actions</th></tr>${rows}</table></div>
+<p class="mu">Sell items from the 🧾 Billing tab so stock and analytics stay accurate. Use “Receive” when supplier stock arrives.</p>`},
+fc(){return`<div class="g t2">${S.items.map(p=>{const c=calc(p);return`<div class="c"><h3>${esc(p.name)} ${badge(c.st)}</h3>${chart(p.h.slice(0,11),c.fc,520,170)}<p class="mu">This month ≈ <b style="color:var(--tx)">${N(c.fc[0])}</b>, next month ≈ <b style="color:var(--tx)">${N(c.fc[1])}</b> units (${c.gr>=0?'▲':'▼'} ${Math.abs(c.gr).toFixed(0)}% trend) · Model: ${c.model} · Accuracy: <b style="color:var(--tx)">${c.acc==null?'learning (needs 4+ months of data)':c.acc+'% (backtested)'}</b></p></div>`}).join('')}</div>`},
+ro(){const{r}=A(),cf=S.cfg;let po=r.filter(x=>x.c.qty),tot=po.reduce((a,x)=>a+x.c.qty*x.p.cost,0);
+return`<div class="c"><h3>Inventory policy settings</h3><div class="row"><label>Ordering cost / order ₹<input type="number" value="${cf.S}" onchange="S.cfg.S=+this.value;render()"></label><label>Holding cost % / year<input type="number" value="${cf.H}" onchange="S.cfg.H=+this.value;render()"></label><label>Service level<select onchange="S.cfg.z=+this.value;render()">${[[1.28,'90%'],[1.65,'95%'],[2.05,'98%'],[2.33,'99%']].map(o=>`<option value="${o[0]}" ${o[0]==cf.z?'selected':''}>${o[1]}</option>`).join('')}</select></label></div></div><br>
+<div class="c tw"><h3>EOQ, Safety Stock & Reorder Point</h3><table><tr><th>Product</th><th>Stock</th><th>Annual demand</th><th>EOQ</th><th>Safety stock</th><th>Reorder point</th><th>Status</th><th>Suggested order</th></tr>${r.map(x=>`<tr><td><b>${esc(x.p.name)}</b></td><td>${N(x.p.stock)}</td><td>${N(x.c.D)}</td><td>${N(x.c.eoq)}</td><td>${N(x.c.ss)}</td><td>${N(x.c.rop)}</td><td>${badge(x.c.st)}</td><td><b>${x.c.qty?N(x.c.qty):'—'}</b></td></tr>`).join('')}</table></div><br>
+<div class="c"><h3>Purchase order draft — ${R(tot)}</h3>${po.map(x=>`<p>• ${esc(x.p.name)}: <b>${N(x.c.qty)}</b> × ${R(x.p.cost)} = ${R(x.c.qty*x.p.cost)}</p>`).join('')||'<p class="mu">Nothing to order.</p>'}
+<div class="row"><input id="sup" placeholder="Supplier name"><button class="p" onclick="genPO()">🧾 Generate PO invoice</button><button class="s" onclick="copyPO()">📋 Copy</button><button class="s" onclick="waPO()">WhatsApp</button></div></div><br>${poHist()}`},
+abc(){const{s,t}=A(),cnt={A:0,B:0,C:0};s.forEach(x=>cnt[x.cls]++);
+return`<div class="g k">${['A','B','C'].map(k=>`<div class="c"><div class="kl">Class ${k} ${{A:'(top ~80% value – tight control)',B:'(next 15% – moderate)',C:'(last 5% – simple rules)'}[k]}</div><div class="kv">${cnt[k]} items</div></div>`).join('')}</div><br>
+<div class="c tw"><h3>ABC classification by annual consumption value</h3><table><tr><th>Rank</th><th>Product</th><th>Annual value</th><th>Share</th><th>Cumulative</th><th>Class</th><th style="width:30%">Value</th></tr>${s.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.p.name)}</td><td>${R(x.c.val)}</td><td>${(x.c.val/t*100).toFixed(1)}%</td><td>${x.cp.toFixed(1)}%</td><td><span class="b ${{A:'er',B:'wa',C:'ok'}[x.cls]}">${x.cls}</span></td><td><div class="bar" style="width:${x.c.val/s[0].c.val*100}%">${R(x.c.val)}</div></td></tr>`).join('')}</table></div>`},
+al(){const{r}=A(),a=r.filter(x=>x.c.st!='Healthy');
+return`<div class="row"><button class="p" onclick="askN()">🔔 Enable browser notifications</button><span class="mu">Alerts also fire automatically when this page opens.</span></div>${a.map(x=>`<div class="c" style="margin-bottom:10px;border-left:5px solid var(--${{Critical:'er',Reorder:'wa',Overstock:'pr','On order':'pr'}[x.c.st]})">${badge(x.c.st)} <b>${esc(x.p.name)}</b> — ${msg(x)}</div>`).join('')||'<div class="c">✅ No alerts. All products are healthy.</div>'}`},
+pl(){const P=JSON.parse(localStorage.getItem('is_fin')||'{"inv":150000,"fix":8000,"var":0.15,"p":999,"sub":40,"gr":3}'),ph=[['Market research & requirements',0,2],['System design & tech selection',2,2],['AI forecasting model',4,3],['Dashboard & inventory integration',7,2],['Pilot testing with retailers',9,2],['Evaluation & closure',11,1]];
+const cost=[['Software development',60000],['Cloud infrastructure',15000],['Hardware & barcode scanners',25000],['Testing & implementation',20000],['Marketing & training',15000],['Contingency',15000]];
+let cum=-P.inv,pb=0,sub=P.sub,rows=[];for(let m=1;m<=36;m++){const rev=sub*P.p,cf=rev*(1-P.var)-P.fix;cum+=cf;if(!pb&&cum>=0)pb=m;if(m%6==0)rows.push([m,Math.round(sub),rev,cf,cum]);sub*=1+P.gr/100}
+const be=Math.ceil(P.fix/(P.p*(1-P.var))),roi=(cum+P.inv)/P.inv*100;
+const inp=(k,l)=>`<label>${l}<input type="number" step="any" value="${P[k]}" onchange="P2('${k}',this.value)"></label>`;
+return`<div class="g t2"><div class="c"><h3>Gantt chart – 12 week plan</h3>${ph.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="width:44%;font-size:12px">${i+1}. ${x[0]}</span><div style="flex:1;background:var(--bd);border-radius:5px;position:relative;height:18px"><div class="bar" style="position:absolute;left:${x[1]/12*100}%;width:${x[2]/12*100}%">${x[2]}w</div></div></div>`).join('')}<p class="mu">Sequential phases: all are on the Critical Path (CPM) = 12 weeks.</p></div>
+<div class="c"><h3>Budget (₹1,50,000)</h3><table style="min-width:0">${cost.map(c=>`<tr><td>${c[0]}</td><td>${R(c[1])}</td></tr>`).join('')}<tr><th>Total</th><th>${R(cost.reduce((a,c)=>a+c[1],0))}</th></tr></table></div></div><br>
+<div class="c"><h3>Financial feasibility model (editable)</h3><div class="f2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${inp('inv','Investment ₹')}${inp('p','Price ₹/month')}${inp('sub','Starting subscribers')}${inp('gr','Monthly growth %')}${inp('fix','Fixed cost ₹/month')}${inp('var','Variable cost (0–1)')}</div>
+<div class="g k"><div class="c"><div class="kl">Break-even subscribers</div><div class="kv">${be}</div></div><div class="c"><div class="kl">Payback period</div><div class="kv">${pb?pb+' months':'> 36 months'}</div></div><div class="c"><div class="kl">3-year ROI</div><div class="kv">${roi.toFixed(0)}%</div></div><div class="c"><div class="kl">3-year net cash</div><div class="kv">${R(cum)}</div></div></div>
+<div class="tw"><table><tr><th>Month</th><th>Subscribers</th><th>Revenue</th><th>Net cash flow</th><th>Cumulative</th></tr>${rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${R(x[2])}</td><td>${R(x[3])}</td><td style="color:var(--${x[4]<0?'er':'ok'})">${R(x[4])}</td></tr>`).join('')}</table></div></div>`}};
+
+const LOGO=z=>`<svg width="${z}" height="${z}" viewBox="0 0 64 64"><defs><linearGradient id="lgq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgq)"/><text x="32" y="43" font-size="30" font-weight="800" text-anchor="middle" font-family="Arial,sans-serif" style="fill:#fff">IS</text></svg>`;
+const R2=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fin=()=>{const sv=S.items.reduce((a,p)=>a+p.stock*p.cost,0),pr=S.bills.reduce((a,b)=>a+b.profit,0),rev=S.bills.reduce((a,b)=>a+b.tot,0);return{sv,pr,rev,cash:S.inv0-sv+pr}};
+const ml=i=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()-(11-i),1).toLocaleString('en',{month:'short',year:'2-digit'})};
+const setup=()=>`<div class="hb"><h2 style="margin:0">Welcome, ${esc(B)} 👋 Let's set up your workspace</h2></div><div class="g k"><div class="c"><h3>① Enter total investment</h3><label>Amount ₹<input id="iv0" type="number" min="0" placeholder="e.g. 150000"></label><button class="p" onclick="S.inv0=+$('#iv0').value||0;render()">Save</button></div><div class="c"><h3>② Add products & opening stock</h3><p class="mu">Name, cost price, selling price, stock.</p><button class="p" onclick="tab='inv';render();edit()">Add first product</button></div><div class="c"><h3>③ Bill your customers</h3><p class="mu">Every bill deducts stock and trains the forecast.</p><button class="s" onclick="loadDemo()">Or explore with demo data</button></div></div>`;
+const invCard=()=>{const f=fin();return`<div class="c" style="margin-bottom:12px"><div class="row" style="margin:0;gap:24px"><label style="margin:0">Total investment ₹<input type="number" min="0" value="${S.inv0}" onchange="S.inv0=+this.value;render()"></label><div><div class="kl">Stock value (cost)</div><b>${R(f.sv)}</b></div><div><div class="kl">Profit from bills</div><b>${R(f.pr)}</b></div><div><div class="kl">Cash available</div><b style="color:var(--${f.cash<0?'er':'ok'})">${R(f.cash)}</b></div></div></div>`};
+const cartT=()=>{const sub=cart.reduce((a,x)=>a+x.q*S.items.find(p=>p.id==x.id).price,0),dv=sub*bf.d/100,gv=(sub-dv)*S.cfg.gst/100;return{sub,dv,gv,tot:sub-dv+gv}};
+V.bill=()=>{const g=cartT(),opts=S.items.filter(p=>p.stock>0).map(p=>`<option value="${p.id}">${esc(p.name)} · ${N(p.stock)} left · ${R(p.price)}</option>`).join(''),td=new Date().toDateString(),tb=S.bills.filter(b=>new Date(b.ts).toDateString()==td);
+return`<div class="g t2"><div class="c"><h3>🧾 New bill</h3><div class="row"><input placeholder="Customer name (optional)" value="${esc(bf.c)}" oninput="bf.c=this.value"><input placeholder="Phone" value="${esc(bf.ph)}" oninput="bf.ph=this.value"></div>
+<div class="row"><select style="flex:1" id="bp">${opts||'<option value="">Add stock in Inventory first</option>'}</select><input id="bq" type="number" min="1" value="1" style="width:80px"><button class="p" onclick="addC()">+ Add</button></div>
+<div class="tw"><table style="min-width:0"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr>${cart.map((x,i)=>{const p=S.items.find(j=>j.id==x.id);return`<tr><td>${esc(p.name)}</td><td>${x.q}</td><td>${R(p.price)}</td><td>${R(x.q*p.price)}</td><td><button class="s" onclick="cart.splice(${i},1);render()">✕</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mu">Cart is empty</td></tr>'}</table></div>
+<div class="row" style="margin-top:12px"><label style="margin:0">Discount %<input type="number" min="0" max="100" value="${bf.d}" onchange="bf.d=+this.value;render()"></label><label style="margin:0">GST %<input type="number" min="0" value="${S.cfg.gst}" onchange="S.cfg.gst=+this.value;render()"></label><label style="margin:0">Payment<select onchange="bf.pay=this.value">${['Cash','UPI','Card','Credit'].map(o=>`<option ${o==bf.pay?'selected':''}>${o}</option>`).join('')}</select></label></div>
+<p class="mu">Subtotal ${R2(g.sub)} · Discount −${R2(g.dv)} · GST +${R2(g.gv)}</p><div class="kv">Total ${R2(g.tot)}</div><br><button class="p" style="width:100%;padding:12px" onclick="genBill()">Generate bill & deduct stock</button></div>
+<div class="c tw"><h3>Today: ${tb.length} bills · ${R(tb.reduce((a,b)=>a+b.tot,0))}</h3><table style="min-width:0"><tr><th>Bill</th><th>Customer</th><th>Total</th><th></th></tr>${[...S.bills].reverse().slice(0,15).map(b=>`<tr><td>${b.no}</td><td>${esc(b.c||'Walk-in')}</td><td>${R(b.tot)}</td><td><button class="s" onclick="viewBill('${b.no}')">View</button> <button class="s" onclick="voidBill('${b.no}')">Void</button></td></tr>`).join('')||'<tr><td colspan="4" class="mu">No bills yet</td></tr>'}</table></div></div>`};
+function addC(){const id=+$('#bp').value,q=+$('#bq').value,p=S.items.find(i=>i.id==id);if(!p||!(q>0))return;const x=cart.find(c=>c.id==id),t=(x?x.q:0)+q;if(t>p.stock)return alert('Only '+p.stock+' in stock');x?x.q=t:cart.push({id,q});render()}
+function genBill(){if(!cart.length)return alert('Add items first');const g=cartT();S.bn=(S.bn||0)+1;const items=cart.map(x=>{const p=S.items.find(i=>i.id==x.id);p.stock-=x.q;p.h[11]+=x.q;return{id:p.id,n:p.name,q:x.q,price:p.price,cost:p.cost}});
+const b={no:'INV-'+String(S.bn).padStart(4,'0'),ts:Date.now(),c:bf.c,ph:bf.ph,pay:bf.pay,items,sub:g.sub,d:bf.d,g:S.cfg.gst,tot:g.tot,profit:g.sub-g.dv-items.reduce((a,i)=>a+i.q*i.cost,0)};
+S.bills.push(b);cart=[];bf={c:'',ph:'',pay:'Cash',d:0};render();showDoc(billHTML(b));notify()}
+function voidBill(no){if(!confirm('Void '+no+' and restore stock?'))return;const b=S.bills.find(x=>x.no==no),cur=new Date(b.ts).toISOString().slice(0,7)==mk();b.items.forEach(i=>{const p=S.items.find(x=>x.id==i.id);if(p){p.stock+=i.q;if(cur)p.h[11]=Math.max(0,p.h[11]-i.q)}});S.bills=S.bills.filter(x=>x!==b);render()}
+function docHTML(t,no,ts,pl,pv,rows,tots,note){return`<div class="iv" style="padding:14px;font-size:13px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center">${LOGO(46)}<div><b style="font-size:17px">${esc(B)}</b><br><span style="color:#666">Powered by IntelliStock</span></div></div><div style="text-align:right"><b style="font-size:18px;color:#4f46e5">${t}</b><br>${no}<br>${new Date(ts).toLocaleString('en-IN')}</div></div><hr style="border:0;border-top:2px solid #4f46e5;margin:12px 0"><p>${pl}: <b>${esc(pv||'—')}</b></p><div class="tw"><table><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td>${N(r[1])}</td><td>${R2(r[2])}</td><td>${R2(r[1]*r[2])}</td></tr>`).join('')}</table></div><div style="text-align:right;margin-top:10px;line-height:1.7">${tots}</div><p style="color:#666;margin-top:16px">${note}</p></div>`}
+const billHTML=b=>{const dv=b.sub*b.d/100,gv=(b.sub-dv)*b.g/100;return docHTML('TAX INVOICE',b.no,b.ts,'Billed to',(b.c||'Walk-in customer')+(b.ph?' · '+b.ph:'')+' · '+b.pay,b.items.map(i=>[i.n,i.q,i.price]),`Subtotal ${R2(b.sub)}<br>Discount (${b.d}%) −${R2(dv)}<br>GST (${b.g}%) +${R2(gv)}<br><b style="font-size:18px">Total ${R2(b.tot)}</b>`,'Thank you for shopping with us!')};
+const poHTML=o=>docHTML('PURCHASE ORDER',o.no,o.ts,'Supplier',o.sup,o.items.map(i=>[i.n,i.q,i.cost]),`<b style="font-size:18px">Order total ${R2(o.tot)}</b>`,'Please confirm availability and delivery date. Status: '+o.st);
+const showDoc=h=>{$('#docb').innerHTML=h;$('#doc').showModal()},viewBill=no=>showDoc(billHTML(S.bills.find(b=>b.no==no)));
+function genPO(){const items=A().r.filter(x=>x.c.qty).map(x=>({id:x.p.id,n:x.p.name,q:x.c.qty,cost:x.p.cost}));if(!items.length)return alert('Nothing to order');const sup=$('#sup').value;S.pn=(S.pn||0)+1;const o={no:'PO-'+String(S.pn).padStart(4,'0'),ts:Date.now(),sup,items,tot:items.reduce((a,i)=>a+i.q*i.cost,0),st:'Pending'};S.pos.push(o);render();showDoc(poHTML(o))}
+function rcvPO(no){const o=S.pos.find(x=>x.no==no);if(o.st=='Received')return;o.items.forEach(i=>{const p=S.items.find(x=>x.id==i.id);if(p)p.stock+=i.q});o.st='Received';render()}
+const poHist=()=>`<div class="c tw"><h3>Purchase order history</h3><table><tr><th>PO</th><th>Date</th><th>Supplier</th><th>Total</th><th>Status</th><th></th></tr>${[...S.pos].reverse().map(o=>`<tr><td>${o.no}</td><td>${new Date(o.ts).toLocaleDateString('en-IN')}</td><td>${esc(o.sup||'—')}</td><td>${R(o.tot)}</td><td>${o.st}</td><td><button class="s" onclick="showDoc(poHTML(S.pos.find(x=>x.no=='${o.no}')))">View</button> ${o.st=='Pending'?`<button class="s" onclick="rcvPO('${o.no}')">Mark received</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">No orders yet</td></tr>'}</table></div>`;
+V.an=()=>{const it=S.items.map(p=>({p,u:p.h[am],rev:p.h[am]*p.price})).sort((a,b)=>b.u-a.u),mx=Math.max(1,it[0]?.u||1);
+return`<div class="row"><label style="margin:0">Month<select onchange="am=+this.value;render()">${Array.from({length:12},(_,i)=>`<option value="${i}" ${i==am?'selected':''}>${ml(i)}</option>`).join('')}</select></label><span class="mu">See which products sell high and low in any month</span></div>
+<div class="c"><h3>Ranking – ${ml(am)}</h3>${it.map((x,i)=>`<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap"><span>${esc(x.p.name)} ${i==0?'<span class="b ok">Top seller</span>':i==it.length-1&&it.length>1?'<span class="b er">Lowest</span>':''}</span><span class="mu">${N(x.u)} units · ${R(x.rev)}</span></div><div class="bar" style="width:${Math.max(2,x.u/mx*100)}%;background:var(--${i==0?'ok':i==it.length-1&&it.length>1?'er':'pr'})"></div></div>`).join('')||'<p class="mu">No products</p>'}</div><br>
+<div class="c tw"><h3>Month-wise units sold (heatmap)</h3><table style="min-width:900px"><tr><th>Product</th>${Array.from({length:12},(_,i)=>`<th>${ml(i)}</th>`).join('')}<th>Best</th><th>Weakest</th></tr>${S.items.map(p=>{const m=Math.max(1,...p.h),bi=p.h.indexOf(Math.max(...p.h)),wi=p.h.indexOf(Math.min(...p.h));return`<tr><td><b>${esc(p.name)}</b></td>${p.h.map(u=>`<td style="background:rgba(99,102,241,${(.06+.8*u/m).toFixed(2)});color:${u/m>.55?'#fff':'inherit'}">${N(u)}</td>`).join('')}<td>${ml(bi)}</td><td>${ml(wi)}</td></tr>`}).join('')}</table></div>`};
+function P2(k,v){const P=JSON.parse(localStorage.getItem('is_fin')||'{"inv":150000,"fix":8000,"var":0.15,"p":999,"sub":40,"gr":3}');P[k]=+v;localStorage.setItem('is_fin',JSON.stringify(P));render()}
+const msg=x=>x.c.st=='Critical'?`only ${N(x.p.stock)} left (safety stock ${N(x.c.ss)}). Order ${N(x.c.qty)} now – lead time ${x.p.lead} days.`:x.c.st=='Reorder'?`stock ${N(x.p.stock)} reached reorder point ${N(x.c.rop)}. Order ${N(x.c.qty)}.`:x.c.st=='On order'?`purchase order pending – stock will be replenished.`:`${Math.round(x.c.cover)} days of cover – cash blocked ${R(x.p.stock*x.p.cost)}. Pause purchasing / run a promotion.`;
+function edit(id){const p=S.items.find(i=>i.id==id)||{};dlg.dataset.id=id||'';$('#dt').textContent=id?'Edit product':'Add product';
+for(const[k,v]of[['name',p.name||''],['cat',p.cat||'General'],['stock',p.stock??''],['lead',p.lead||7],['cost',p.cost??''],['price',p.price??''],['hist',(p.h||[]).join(',')]])$('#f_'+k).value=v;dlg.showModal()}
+function saveP(e){e.preventDefault();let h=$('#f_hist').value.split(',').map(Number).filter(x=>!isNaN(x)&&x>=0);if(h.length<12)h=[...Array(12-h.length).fill(0),...h];h=h.slice(-12);
+const o={name:$('#f_name').value,cat:$('#f_cat').value,stock:+$('#f_stock').value,lead:+$('#f_lead').value,cost:+$('#f_cost').value,price:+$('#f_price').value,h},id=dlg.dataset.id;
+if(id)Object.assign(S.items.find(i=>i.id==id),o);else S.items.push({id:nid++,...o});dlg.close();render();return false}
+const del=id=>{if(confirm('Delete this product?')){S.items=S.items.filter(i=>i.id!=id);render()}};
+function sell(id){const n=+prompt('Units sold?');if(n>0){const p=S.items.find(i=>i.id==id);p.stock=Math.max(0,p.stock-n);p.h[11]+=n;render();notify()}}
+function recv(id){const n=+prompt('Units received?');if(n>0){S.items.find(i=>i.id==id).stock+=n;render()}}
+const poText=()=>{const po=A().r.filter(x=>x.c.qty);return'PURCHASE ORDER – '+new Date().toLocaleDateString('en-IN')+'\n'+po.map(x=>`${x.p.name}: ${x.c.qty} units @ ${R(x.p.cost)}`).join('\n')+'\nTotal: '+R(po.reduce((a,x)=>a+x.c.qty*x.p.cost,0))};
+const copyPO=()=>navigator.clipboard.writeText(poText()).then(()=>alert('PO copied'));
+const waPO=()=>window.open('https://wa.me/?text='+encodeURIComponent(poText()));
+const askN=()=>'Notification'in window&&Notification.requestPermission().then(notify);
+function notify(){if(!('Notification'in window)||Notification.permission!='granted')return;const c=A().r.filter(x=>x.c.st=='Critical');if(c.length)new Notification('IntelliStock: stockout risk',{body:c.map(x=>x.p.name).join(', ')})}
+function exportCSV(){const l=['name,category,stock,cost,price,lead,'+Array.from({length:12},(_,i)=>'m'+(i+1))];S.items.forEach(p=>l.push([`"${p.name}"`,p.cat,p.stock,p.cost,p.price,p.lead,...p.h].join(',')));
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([l.join('\n')],{type:'text/csv'}));a.download='intellistock.csv';a.click()}
+function importCSV(i){const f=i.files[0];if(!f)return;f.text().then(t=>{const it=[];t.trim().split(/\r?\n/).slice(1).forEach(r=>{const c=r.match(/("[^"]*"|[^,]+)/g)?.map(x=>x.replace(/^"|"$/g,''));if(c&&c.length>=18)it.push({id:nid++,name:c[0],cat:c[1],stock:+c[2],cost:+c[3],price:+c[4],lead:+c[5],h:c.slice(6,18).map(Number)})});
+if(it.length){S.items=it;render();alert(it.length+' products imported')}else alert('Format: name,category,stock,cost,price,lead,m1..m12')})}
+function loadDemo(){if(confirm('Load demo products & sales history? This replaces current products.')){S.items=seed().items;S.inv0=Math.ceil(S.items.reduce((a,p)=>a+p.stock*p.cost,0)*1.3/10000)*10000;nid=9;render()}}
+function start(){$('#login').style.display=B?'none':'flex';if(!B)return;load();$('#bname').textContent=B;render();setTimeout(notify,800)}
+function enter(){const n=$('#bn').value.trim();if(!n)return;B=n;localStorage.setItem('is_biz',n);cart=[];start()}
+function logout(){localStorage.removeItem('is_biz');B='';$('#bn').value='';start()}
+$('#ll').innerHTML=LOGO(64);$('#lg').innerHTML=LOGO(40);start();
+</script></body></html>
